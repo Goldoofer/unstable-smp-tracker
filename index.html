@@ -1,87 +1,273 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unstable SMP Upload Tracker</title>
-  <style>
-    body {
-      background: #090909;
-      color: white;
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 30px;
-    }
-    h1 { color: #ff3030; }
-    .creator {
-      background: #171717;
-      border: 1px solid #333;
-      border-left: 4px solid #ff3030;
-      padding: 16px;
-      margin: 12px 0;
-      border-radius: 8px;
-    }
-    a { color: #ff5555; }
-    .muted { color: #aaa; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unstable SMP | Creator Archive</title>
+<style>
+:root {
+  --gold: #b89445;
+  --darkgold: #806126;
+  --cream: #fffdf7;
+  --pale: #f5eedc;
+  --white: #ffffff;
+  --text: #44371f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font-family: Georgia, serif;
+}
+header {
+  text-align: center;
+  padding: 38px 15px 25px;
+  background: linear-gradient(135deg,#fffdf7,#f0e4c6);
+  border-bottom: 1px solid #dfc995;
+}
+.symbol { color: var(--gold); font-size: 25px; }
+header h1 {
+  color: var(--darkgold);
+  letter-spacing: 5px;
+  font-size: clamp(24px,5vw,40px);
+  margin: 12px 0;
+}
+header p {
+  color: #947b4a;
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+main { max-width: 1100px; margin: auto; padding: 25px 18px; }
+.status {
+  text-align: center;
+  color: #92763b;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 9px;
+  margin-bottom: 25px;
+}
+.tab {
+  border: 1px solid #ddc995;
+  background: white;
+  color: #806126;
+  padding: 14px 5px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: Georgia,serif;
+  letter-spacing: 1px;
+  font-size: 12px;
+  transition: .2s;
+}
+.tab:hover,.tab.active {
+  background: #b89445;
+  color: white;
+  border-color: #b89445;
+}
+.section-title {
+  text-align: center;
+  color: var(--darkgold);
+  letter-spacing: 3px;
+  font-size: 20px;
+  margin: 30px 0 20px;
+}
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(245px,1fr));
+  gap: 20px;
+}
+.video {
+  background: white;
+  border: 1px solid #e5d7b5;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px #80612612;
+  transition: transform .2s, box-shadow .2s;
+}
+.video:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px #80612625;
+}
+.thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  background: #eee5d1;
+}
+.video-info { padding: 15px; }
+.creator {
+  color: #a17b32;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+.video h3 {
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0 0 14px;
+  color: #514124;
+}
+.watch {
+  display: inline-block;
+  text-decoration: none;
+  background: #b89445;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 6px;
+  font-family: Arial,sans-serif;
+  font-size: 12px;
+}
+.watch:hover { background: #806126; }
+.empty {
+  text-align: center;
+  padding: 55px 15px;
+  color: #9b875e;
+  background: white;
+  border: 1px dashed #ddc995;
+  border-radius: 12px;
+}
+footer {
+  text-align: center;
+  color: #a18a5d;
+  padding: 30px 10px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+@media(max-width:520px) {
+  .tabs { grid-template-columns: repeat(2,1fr); }
+}
+</style>
 </head>
 <body>
-  <h1>UNSTABLE SMP TRACKER</h1>
-  <p class="muted">Tracking uploads from your favourite creators.</p>
-  <p id="status">Loading upload data...</p>
-  <div id="uploads"></div>
+<header>
+  <div class="symbol">✧ ❦ ✧</div>
+  <h1>UNSTABLE SMP</h1>
+  <p>THE CREATOR ARCHIVE</p>
+  <div class="symbol">☼</div>
+</header>
 
-  <script>
-    async function loadUploads() {
-      const status = document.getElementById("status");
-      const container = document.getElementById("uploads");
+<main>
+  <div class="status" id="status">Connecting to upload records...</div>
 
-      try {
-        const response = await fetch("./data/uploads.json");
-        if (!response.ok) throw new Error("Upload data not found");
+  <div class="tabs">
+    <button class="tab active" data-creator="Wemmbu">WEMMBU</button>
+    <button class="tab" data-creator="FlameFrags">FLAME</button>
+    <button class="tab" data-creator="Spoke">SPOKE</button>
+    <button class="tab" data-creator="Parrot">PARROT</button>
+  </div>
 
-        const data = await response.json();
-        status.textContent = "Last checked: " +
-          (data.last_checked || "Not checked yet");
+  <h2 class="section-title" id="sectionTitle">✧ WEMMBU'S ARCHIVE ✧</h2>
+  <div class="videos" id="videos"></div>
+</main>
 
-        const videos = data.uploads || [];
+<footer>✧ UNSTABLE SMP · CREATOR ARCHIVE ✧</footer>
 
-        if (!videos.length) {
-          container.textContent = "No uploads recorded yet.";
-          return;
-        }
+<script>
+let allUploads = [];
+let selectedCreator = "Wemmbu";
 
-        container.innerHTML = videos.map(video => `
-          <div class="creator">
-            <h3>${escapeHTML(video.creator)}</h3>
-            <p>${escapeHTML(video.title)}</p>
-            <a href="${safeURL(video.url)}" target="_blank" rel="noopener">
-              Watch video
-            </a>
-          </div>
-        `).join("");
-      } catch (error) {
-        status.textContent = "Waiting for the first successful check.";
-      }
-    }
+const creatorNames = {
+  Wemmbu: "WEMMBU",
+  FlameFrags: "FLAME",
+  Spoke: "SPOKE",
+  Parrot: "PARROT"
+};
 
-    function escapeHTML(value) {
-      return String(value || "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
-      })[char]);
-    }
+function safeText(value) {
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
 
-    function safeURL(value) {
-      try {
-        const url = new URL(value);
-        return url.protocol === "https:" ? url.href : "#";
-      } catch {
-        return "#";
-      }
-    }
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      (url.hostname === "youtube.com" ||
+       url.hostname.endsWith(".youtube.com") ||
+       url.hostname === "youtu.be")
+      ? url.href : "#";
+  } catch {
+    return "#";
+  }
+}
 
-    loadUploads();
-  </script>
+function getThumbnail(video) {
+  const id = String(video.id || "");
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return "";
+  return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+}
+
+function showCreator(creator) {
+  selectedCreator = creator;
+  document.getElementById("sectionTitle").textContent =
+    "✧ " + creatorNames[creator] + "'S ARCHIVE ✧";
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.creator === creator);
+  });
+
+  const videos = allUploads
+    .filter(video => video.creator === creator)
+    .sort((a,b) => String(b.upload_date || "").localeCompare(String(a.upload_date || "")));
+
+  const container = document.getElementById("videos");
+
+  if (!videos.length) {
+    container.innerHTML = '<div class="empty">✧ No uploads recorded for this creator yet. ✧</div>';
+    return;
+  }
+
+  container.innerHTML = videos.map(video => {
+    const thumbnail = getThumbnail(video);
+    const url = safeURL(video.url);
+
+    return `
+      <article class="video">
+        ${thumbnail ? `<img class="thumbnail" src="${thumbnail}" alt="Video thumbnail" loading="lazy">` : ""}
+        <div class="video-info">
+          <div class="creator">${safeText(creatorNames[creator])}</div>
+          <h3>${safeText(video.title)}</h3>
+          ${url !== "#" ? `<a class="watch" href="${url}" target="_blank" rel="noopener noreferrer">WATCH VIDEO ↗</a>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => showCreator(tab.dataset.creator));
+});
+
+async function loadUploads() {
+  const status = document.getElementById("status");
+
+  try {
+    const response = await fetch("./data/uploads.json?t=" + Date.now());
+    if (!response.ok) throw new Error("Could not load uploads");
+
+    const data = await response.json();
+    allUploads = data.uploads || [];
+
+    status.textContent = "✧ LAST CHECKED: " +
+      (data.last_checked || "WAITING FOR FIRST CHECK");
+
+    showCreator(selectedCreator);
+  } catch (error) {
+    status.textContent = "Upload records are currently unavailable.";
+    document.getElementById("videos").innerHTML =
+      '<div class="empty">Could not load the upload archive. Please try again later.</div>';
+  }
+}
+
+loadUploads();
+</script>
 </body>
 </html>
