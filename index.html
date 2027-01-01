@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unstable SMP Upload Tracker</title>
+  <style>
+    body {
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 30px;
+    }
+    h1 { color: #ff3030; }
+    .creator {
+      background: #171717;
+      border: 1px solid #333;
+      border-left: 4px solid #ff3030;
+      padding: 16px;
+      margin: 12px 0;
+      border-radius: 8px;
+    }
+    a { color: #ff5555; }
+    .muted { color: #aaa; }
+  </style>
+</head>
+<body>
+  <h1>UNSTABLE SMP TRACKER</h1>
+  <p class="muted">Tracking uploads from your favourite creators.</p>
+  <p id="status">Loading upload data...</p>
+  <div id="uploads"></div>
+
+  <script>
+    async function loadUploads() {
+      const status = document.getElementById("status");
+      const container = document.getElementById("uploads");
+
+      try {
+        const response = await fetch("./data/uploads.json");
+        if (!response.ok) throw new Error("Upload data not found");
+
+        const data = await response.json();
+        status.textContent = "Last checked: " +
+          (data.last_checked || "Not checked yet");
+
+        const videos = data.uploads || [];
+
+        if (!videos.length) {
+          container.textContent = "No uploads recorded yet.";
+          return;
+        }
+
+        container.innerHTML = videos.map(video => `
+          <div class="creator">
+            <h3>${escapeHTML(video.creator)}</h3>
+            <p>${escapeHTML(video.title)}</p>
+            <a href="${safeURL(video.url)}" target="_blank" rel="noopener">
+              Watch video
+            </a>
+          </div>
+        `).join("");
+      } catch (error) {
+        status.textContent = "Waiting for the first successful check.";
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function safeURL(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" ? url.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    loadUploads();
+  </script>
+</body>
+</html>
