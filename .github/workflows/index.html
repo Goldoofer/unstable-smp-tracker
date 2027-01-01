@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unstable SMP Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{background:#140808;border-bottom:2px solid #e32636;padding:25px;text-align:center}
+h1{color:#ff303f;margin:0;font-size:30px}
+header p{color:#aaa}
+main{max-width:1000px;margin:auto;padding:25px}
+.status{background:#171717;border:1px solid #333;border-radius:12px;padding:18px;margin-bottom:25px}
+.status span{color:#ff4545;font-weight:bold}
+h2{color:#ff4545}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.creator{background:#171717;border:1px solid #333;border-radius:12px;padding:20px}
+.creator h3{margin-top:0}
+.creator a{color:#ff5252;text-decoration:none}
+.creator a:hover{text-decoration:underline}
+.video{background:#171717;border:1px solid #333;border-radius:10px;padding:15px;margin:12px 0}
+.video a{color:#ff5555}
+.muted{color:#999;font-size:13px}
+footer{text-align:center;color:#777;padding:30px}
+button{background:#c82030;color:white;border:0;border-radius:7px;padding:11px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>UNSTABLE SMP TRACKER</h1>
+<p>Never miss an upload.</p>
+</header>
+
+<main>
+<div class="status">
+<h2>Tracker Status</h2>
+<p>Checking schedule: <span>Every hour</span></p>
+<p id="lastCheck">Last update: Waiting for tracker data...</p>
+<button onclick="loadUploads()">Refresh uploads</button>
+</div>
+
+<h2>Tracked Creators</h2>
+<div class="grid">
+<div class="creator">
+<h3>Parrot</h3>
+<a href="https://www.youtube.com/@ParrotX2" target="_blank">YouTube Channel ↗</a>
+</div>
+<div class="creator">
+<h3>Spoke</h3>
+<a href="https://www.youtube.com/@Spokeishere" target="_blank">YouTube Channel ↗</a>
+</div>
+<div class="creator">
+<h3>Wemmbu</h3>
+<a href="https://www.youtube.com/@wemmbumc" target="_blank">YouTube Channel ↗</a>
+</div>
+<div class="creator">
+<h3>FlameFrags</h3>
+<a href="https://www.youtube.com/@FlameFragsMC" target="_blank">YouTube Channel ↗</a>
+</div>
+</div>
+
+<h2>Latest Uploads</h2>
+<div id="uploads">
+<p class="muted">Waiting for the first successful hourly check...</p>
+</div>
+
+</main>
+
+<footer>UNSTABLE SMP TRACKER • COMMUNITY UPLOAD MONITOR</footer>
+
+<script>
+async function loadUploads(){
+ const area=document.getElementById("uploads");
+ try{
+  const response=await fetch("./data/uploads.json?t="+Date.now());
+  if(!response.ok) throw new Error("No upload data yet");
+  const data=await response.json();
+  const videos=data.uploads||[];
+  document.getElementById("lastCheck").textContent=
+   "Last update: "+(data.last_checked||"Unknown");
+  if(!videos.length){
+   area.innerHTML="<p class='muted'>No uploads recorded yet.</p>";
+   return;
+  }
+  area.innerHTML=videos.map(video=>`
+   <div class="video">
+    <strong>${escapeHTML(video.creator||"Unknown creator")}</strong>
+    <h3>${escapeHTML(video.title||"Untitled video")}</h3>
+    <p class="muted">${escapeHTML(video.upload_date||"Date unknown")}</p>
+    <a href="${safeURL(video.url)}" target="_blank" rel="noopener">Watch video ↗</a>
+   </div>
+  `).join("");
+ }catch(error){
+  area.innerHTML="<p class='muted'>Upload data isn't available yet. The checker needs to run successfully first.</p>";
+ }
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function safeURL(value){
+ try{
+  const url=new URL(value,location.href);
+  return url.protocol==="https:"&&url.hostname==="www.youtube.com"||
+         url.protocol==="https:"&&url.hostname==="youtu.be" ? url.href:"#";
+ }catch{return "#";}
+}
+loadUploads();
+</script>
+</body>
+</html>
